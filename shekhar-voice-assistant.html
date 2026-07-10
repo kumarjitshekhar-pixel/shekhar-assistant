@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#1a140f">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="शेखर">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='50' fill='%23f2a93b'/%3E%3Ctext x='50' y='66' font-size='50' text-anchor='middle' fill='%231a140f'%3E%F0%9F%8E%99%EF%B8%8F%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%231a140f'/%3E%3Ccircle cx='50' cy='50' r='34' fill='%23f2a93b'/%3E%3C/svg%3E">
+<link rel="manifest" href='data:application/manifest+json,{"name":"शेखर - Voice Assistant","short_name":"शेखर","start_url":".","display":"standalone","background_color":"%231a140f","theme_color":"%231a140f","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 192 192\'%3E%3Crect width=\'192\' height=\'192\' rx=\'40\' fill=\'%231a140f\'/%3E%3Ccircle cx=\'96\' cy=\'96\' r=\'64\' fill=\'%23f2a93b\'/%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+<title>शेखर — आपका आवाज़ सहायक</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Tiro+Devanagari+Hindi&family=Hind:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #1a140f;
+    --surface: #241c15;
+    --surface-2: #2e2419;
+    --marigold: #f2a93b;
+    --marigold-dim: #c9852a;
+    --peacock: #1f6f78;
+    --cream: #f5ede1;
+    --cream-dim: #cabfae;
+    --danger: #d9634b;
+  }
+  *{box-sizing:border-box;}
+  html,body{
+    margin:0; padding:0; height:100%;
+    background:
+      radial-gradient(ellipse at 50% -10%, rgba(242,169,59,0.10), transparent 55%),
+      radial-gradient(ellipse at 90% 100%, rgba(31,111,120,0.14), transparent 50%),
+      var(--bg);
+    color:var(--cream);
+    font-family:'Manrope', sans-serif;
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{
+    max-width:480px;
+    margin:0 auto;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    padding:28px 20px 24px;
+  }
+  header{
+    display:flex; align-items:baseline; justify-content:space-between;
+    margin-bottom:6px;
+  }
+  .brand{
+    font-family:'Tiro Devanagari Hindi', serif;
+    font-size:30px;
+    color:var(--marigold);
+    letter-spacing:0.5px;
+  }
+  .brand-sub{
+    font-family:'Hind', sans-serif;
+    font-size:12px;
+    color:var(--cream-dim);
+    text-transform:uppercase;
+    letter-spacing:1.5px;
+  }
+  .status-pill{
+    font-size:11px;
+    padding:5px 10px;
+    border-radius:20px;
+    border:1px solid var(--surface-2);
+    color:var(--cream-dim);
+    background:var(--surface);
+    white-space:nowrap;
+  }
+  .status-pill.live{
+    color:var(--marigold);
+    border-color:var(--marigold-dim);
+  }
+
+  /* Orb */
+  .orb-stage{
+    flex:0 0 auto;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    margin:38px 0 28px;
+    position:relative;
+    height:220px;
+  }
+  .ring{
+    position:absolute;
+    border-radius:50%;
+    border:1px solid rgba(242,169,59,0.35);
+    opacity:0;
+  }
+  .orb-stage.listening .ring{
+    animation: ripple 2.2s ease-out infinite;
+  }
+  .ring:nth-child(1){ animation-delay:0s; }
+  .ring:nth-child(2){ animation-delay:0.7s; }
+  .ring:nth-child(3){ animation-delay:1.4s; }
+  @keyframes ripple{
+    0%{ width:110px; height:110px; opacity:0.6; }
+    100%{ width:230px; height:230px; opacity:0; }
+  }
+  .orb{
+    width:110px; height:110px;
+    border-radius:50%;
+    background: radial-gradient(circle at 35% 30%, #ffd689, var(--marigold) 55%, var(--marigold-dim) 100%);
+    box-shadow: 0 0 40px rgba(242,169,59,0.35), inset 0 -6px 14px rgba(0,0,0,0.25);
+    display:flex; align-items:center; justify-content:center;
+    cursor:pointer;
+    border:none;
+    transition: transform 0.15s ease;
+    position:relative;
+    z-index:2;
+  }
+  .orb:active{ transform:scale(0.96); }
+  .orb svg{ width:38px; height:38px; }
+  .orb-stage.listening .orb{
+    animation: breathe 1.6s ease-in-out infinite;
+  }
+  @keyframes breathe{
+    0%,100%{ box-shadow:0 0 40px rgba(242,169,59,0.35), inset 0 -6px 14px rgba(0,0,0,0.25); }
+    50%{ box-shadow:0 0 62px rgba(242,169,59,0.55), inset 0 -6px 14px rgba(0,0,0,0.25); }
+  }
+  .hint{
+    text-align:center;
+    color:var(--cream-dim);
+    font-size:13.5px;
+    margin-top:-10px;
+    margin-bottom:22px;
+    min-height:18px;
+  }
+
+  /* Transcript */
+  .panel{
+    background:var(--surface);
+    border:1px solid var(--surface-2);
+    border-radius:16px;
+    padding:16px 16px 6px;
+    flex:1 1 auto;
+    display:flex;
+    flex-direction:column;
+    min-height:180px;
+    max-height:340px;
+    overflow-y:auto;
+  }
+  .panel::-webkit-scrollbar{ width:5px; }
+  .panel::-webkit-scrollbar-thumb{ background:var(--surface-2); border-radius:4px; }
+  .empty-state{
+    margin:auto;
+    text-align:center;
+    color:var(--cream-dim);
+    font-size:13.5px;
+    padding:20px 10px;
+  }
+  .empty-state .diya{ font-size:22px; display:block; margin-bottom:8px; }
+  .msg{
+    margin-bottom:14px;
+    max-width:88%;
+    font-family:'Hind', sans-serif;
+    font-size:15.5px;
+    line-height:1.5;
+  }
+  .msg.user{
+    margin-left:auto;
+    text-align:right;
+  }
+  .msg .bubble{
+    display:inline-block;
+    padding:9px 13px;
+    border-radius:14px;
+  }
+  .msg.user .bubble{
+    background:var(--peacock);
+    color:#eafbfa;
+    border-bottom-right-radius:4px;
+  }
+  .msg.assistant .bubble{
+    background:var(--surface-2);
+    color:var(--cream);
+    border-bottom-left-radius:4px;
+  }
+  .msg .label{
+    display:block;
+    font-family:'Manrope',sans-serif;
+    font-size:10px;
+    letter-spacing:1px;
+    text-transform:uppercase;
+    color:var(--cream-dim);
+    margin-bottom:4px;
+  }
+
+  /* Command chips */
+  .chips{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin-top:16px;
+  }
+  .chip{
+    background:transparent;
+    border:1px solid var(--surface-2);
+    color:var(--cream-dim);
+    font-family:'Hind', sans-serif;
+    font-size:12.5px;
+    padding:7px 12px;
+    border-radius:20px;
+    cursor:pointer;
+  }
+  .chip:hover{ border-color:var(--marigold-dim); color:var(--marigold); }
+
+  .footnote{
+    text-align:center;
+    font-size:11px;
+    color:#7d7261;
+    margin-top:18px;
+    line-height:1.5;
+  }
+  .footnote b{ color:var(--cream-dim); }
+
+  @media (prefers-reduced-motion: reduce){
+    .orb-stage.listening .ring, .orb-stage.listening .orb{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="brand">शेखर</div>
+      <div class="brand-sub">Voice Assistant</div>
+    </div>
+    <div class="status-pill" id="statusPill">तैयार</div>
+  </header>
+
+  <div class="orb-stage" id="orbStage">
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <div class="ring"></div>
+    <button class="orb" id="orbBtn" aria-label="बोलना शुरू करें">
+      <svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <path d="M12 15a3 3 0 003-3V6a3 3 0 10-6 0v6a3 3 0 003 3z" fill="#1a140f"/>
+        <path d="M19 11a7 7 0 01-14 0M12 18v3" stroke="#1a140f" stroke-width="1.8" stroke-linecap="round"/>
+      </svg>
+    </button>
+  </div>
+  <div class="hint" id="hint">बातचीत शुरू करने के लिए बटन दबाएं</div>
+  <div id="errorBanner" style="display:none; background:#3a1f1a; border:1px solid var(--danger); color:#ffd7cf; font-size:12.5px; padding:10px 12px; border-radius:10px; margin:-14px 0 18px; line-height:1.5;"></div>
+
+  <div class="panel" id="panel">
+    <div class="empty-state" id="emptyState">
+      <span class="diya">🪔</span>
+      बटन दबाकर बातचीत शुरू करें — फिर हर जवाब के बाद माइक अपने आप खुल जाएगा। रोकने के लिए "बंद करो" बोलें या बटन दोबारा दबाएं।
+    </div>
+  </div>
+
+  <div class="chips">
+    <button class="chip" data-cmd="हैलो">हैलो</button>
+    <button class="chip" data-cmd="क्रिप्टो न्यूज़ बताओ">क्रिप्टो न्यूज़</button>
+    <button class="chip" data-cmd="व्हाट्सएप खोलो">व्हाट्सएप खोलो</button>
+    <button class="chip" data-cmd="इंस्टाग्राम खोलो">इंस्टाग्राम खोलो</button>
+    <button class="chip" data-cmd="पढ़ाई के तरीके बताओ">पढ़ाई के टिप्स</button>
+    <button class="chip" data-cmd="फॉरेक्स क्या है">फॉरेक्स क्या है?</button>
+    <button class="chip" data-cmd="ट्रेडिंग के बारे में बताओ">ट्रेडिंग</button>
+    <button class="chip" data-cmd="आईटीआई के बारे में बताओ">ITI क्या है?</button>
+    <button class="chip" data-cmd="समय क्या हुआ है">समय क्या हुआ?</button>
+    <button class="chip" id="testVoiceBtn">🔊 आवाज़ जांचें</button>
+  </div>
+
+  <div class="footnote">
+    यह एक <b>ब्राउज़र डेमो</b> है — असली फ़ोन असिस्टेंट नहीं। स्टडी और फॉरेक्स के जवाब पहले से लिखे हुए (fixed) हैं, हर सवाल का जवाब नहीं दे सकता। बेहतर अनुभव और echo से बचने के लिए <b>earphones</b> लगाकर इस्तेमाल करें।
+  </div>
+</div>
+
+<script>
+if(!window.__shekharBooted){
+window.__shekharBooted = true;
+
+const orbStage = document.getElementById('orbStage');
+const orbBtn = document.getElementById('orbBtn');
+const statusPill = document.getElementById('statusPill');
+const panel = document.getElementById('panel');
+const emptyState = document.getElementById('emptyState');
+const hint = document.getElementById('hint');
+const errorBanner = document.getElementById('errorBanner');
+
+function showError(msg){
+  errorBanner.style.display = 'block';
+  errorBanner.textContent = '⚠️ ' + msg;
+}
+
+window.addEventListener('error', (e)=>{
+  showError('कोड में गड़बड़ी: ' + e.message);
+});
+
+function addMessage(role, text){
+  if(emptyState) emptyState.remove();
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + role;
+  const label = role === 'user' ? 'आप' : 'शेखर';
+  msg.innerHTML = '<span class="label">'+label+'</span><span class="bubble"></span>';
+  msg.querySelector('.bubble').textContent = text;
+  panel.appendChild(msg);
+  panel.scrollTop = panel.scrollHeight;
+}
+
+const hasTTS = (typeof window.speechSynthesis !== 'undefined');
+
+let cachedVoices = [];
+function loadVoices(){
+  if(!hasTTS) return;
+  cachedVoices = window.speechSynthesis.getVoices();
+}
+loadVoices();
+if(hasTTS){
+  window.speechSynthesis.onvoiceschanged = loadVoices;
+}
+
+function pickHindiVoice(){
+  if(!hasTTS) return null;
+  if(!cachedVoices.length) cachedVoices = window.speechSynthesis.getVoices();
+  return cachedVoices.find(v => v.lang === 'hi-IN')
+      || cachedVoices.find(v => v.lang && v.lang.toLowerCase().startsWith('hi'))
+      || null;
+}
+
+function speak(text){
+  if(!hasTTS){
+    hint.textContent = 'यह ब्राउज़र आवाज़ में बोल नहीं सकता — फिर भी बाकी सब (चैट, कमांड) काम करेगा।';
+    if(window.__shekhar) window.__shekhar.onSpeakEnd();
+    return;
+  }
+  const utter = new SpeechSynthesisUtterance(text);
+  const hindiVoice = pickHindiVoice();
+  if(hindiVoice){
+    utter.voice = hindiVoice;
+    utter.lang = hindiVoice.lang;
+  } else {
+    // No Hindi voice installed on this device — still try to speak
+    // with whatever default voice exists, rather than staying silent.
+    utter.lang = 'hi-IN';
+  }
+  utter.rate = 0.98;
+  utter.volume = 1;
+  utter.onstart = ()=>{ if(window.__shekhar) window.__shekhar.onSpeakStart(); };
+  utter.onend = ()=>{ if(window.__shekhar) window.__shekhar.onSpeakEnd(); };
+  utter.onerror = (e)=>{
+    if(window.__shekhar) window.__shekhar.onSpeakEnd();
+    showError('आवाज़ नहीं बज पाई (' + e.error + ') — नीचे "आवाज़ जांचें" बटन आज़माएं।');
+  };
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(utter);
+}
+
+async function fetchCryptoPrices(){
+  try{
+    const res = await fetch('https://api.coingecko.com/api/v3/simple/price?ids=bitcoin,ethereum&vs_currencies=inr,usd');
+    const data = await res.json();
+    const btcInr = data.bitcoin.inr.toLocaleString('hi-IN');
+    const ethInr = data.ethereum.inr.toLocaleString('hi-IN');
+    return 'अभी बिटकॉइन की कीमत लगभग ' + btcInr + ' रुपये है, और एथेरियम लगभग ' + ethInr + ' रुपये का है। ध्यान रहे, क्रिप्टो कीमतें हर मिनट बदलती हैं और यह निवेश की सलाह नहीं है।';
+  } catch(err){
+    return 'माफ़ कीजिए, अभी लाइव क्रिप्टो कीमत नहीं ला पाया — इंटरनेट जांच लें और फिर कोशिश करें।';
+  }
+}
+
+async function fetchForexRate(from, to){
+  try{
+    const res = await fetch('https://api.frankfurter.app/latest?from=' + from + '&to=' + to);
+    const data = await res.json();
+    const rate = data.rates[to];
+    return 'अभी 1 ' + from + ' बराबर है ' + rate.toFixed(2) + ' ' + to + ' के। यह दर हर दिन बदलती रहती है।';
+  } catch(err){
+    return 'माफ़ कीजिए, अभी लाइव करेंसी दर नहीं ला पाया — इंटरनेट जांच लें और फिर कोशिश करें।';
+  }
+}
+
+async function fetchWikiSummary(query){
+  try{
+    const searchRes = await fetch('https://hi.wikipedia.org/w/api.php?action=opensearch&search=' + encodeURIComponent(query) + '&limit=1&format=json&origin=*');
+    const searchData = await searchRes.json();
+    const title = searchData[1] && searchData[1][0];
+    if(!title) return null;
+    const sumRes = await fetch('https://hi.wikipedia.org/api/rest_v1/page/summary/' + encodeURIComponent(title));
+    const sumData = await sumRes.json();
+    if(!sumData.extract) return null;
+    const sentences = sumData.extract.split(/(?<=।|\.)\s/).slice(0, 3).join(' ');
+    return sentences;
+  } catch(err){
+    return null;
+  }
+}
+async function respondTo(text){
+  const t = text.toLowerCase();
+  let reply = '';
+
+  if(t.includes('हैलो') || t.includes('hello') || t.includes('नमस्ते')){
+    reply = 'नमस्ते! मैं शेखर हूं, आपका आवाज़ सहायक। बताइए, मैं आपकी क्या मदद कर सकता हूं?';
+  } else if(t.includes('क्रिप्टो') || t.includes('crypto') || t.includes('बिटकॉइन') || t.includes('bitcoin')){
+    statusPill.textContent = 'लाइव कीमत ला रहा हूं...';
+    reply = await fetchCryptoPrices();
+  } else if(t.includes('डॉलर') || t.includes('dollar') || t.includes('फॉरेक्स रेट') || t.includes('exchange rate')){
+    statusPill.textContent = 'लाइव दर ला रहा हूं...';
+    reply = await fetchForexRate('USD', 'INR');
+  } else if(t.includes('व्हाट्सएप') || t.includes('whatsapp')){
+    reply = 'व्हाट्सएप वेब खोल रहा हूं।';
+    window.open('https://web.whatsapp.com', '_blank');
+  } else if(t.includes('इंस्टाग्राम') || t.includes('instagram')){
+    reply = 'इंस्टाग्राम खोल रहा हूं।';
+    window.open('https://www.instagram.com', '_blank');
+  } else if(t.includes('समय') || t.includes('time')){
+    const now = new Date();
+    reply = 'अभी समय है ' + now.toLocaleTimeString('hi-IN', {hour:'2-digit', minute:'2-digit'});
+  } else if(t.includes('पढ़ाई') || t.includes('स्टडी') || t.includes('study') || t.includes('परीक्षा') || t.includes('exam')){
+    reply = 'पढ़ाई के लिए तीन असरदार तरीके: पहला, "active recall" — किताब बंद करके खुद से याद करने की कोशिश करें, सिर्फ पढ़ना काफ़ी नहीं। दूसरा, "spaced repetition" — एक ही टॉपिक को कई दिनों में दोहराएं, एक दिन में नहीं। तीसरा, पचास मिनट पढ़ें फिर दस मिनट का ब्रेक लें। कोई खास विषय बताएं तो और तरीके बता सकता हूं।';
+  } else if(t.includes('फॉरेक्स') || t.includes('forex') || t.includes('मुद्रा बाज़ार') || t.includes('currency trading')){
+    reply = 'फॉरेक्स यानी विदेशी मुद्रा बाज़ार, जहां एक देश की करेंसी दूसरे के मुकाबले खरीदी-बेची जाती है, जैसे डॉलर-रुपया। इसमें "pip" कीमत की सबसे छोटी हलचल होती है, और "leverage" का मतलब है कम पैसे से बड़ी पोज़िशन लेना, जो मुनाफ़ा और नुकसान दोनों बढ़ा देता है। ध्यान दें, यह सिर्फ सामान्य जानकारी है, निवेश की सलाह नहीं — असली ट्रेडिंग से पहले किसी सेबी-रजिस्टर्ड सलाहकार से बात करना सही रहेगा।';
+  } else if(t.includes('ट्रेडिंग') || t.includes('trading') || t.includes('शेयर बाज़ार') || t.includes('स्टॉक') || t.includes('stock market')){
+    reply = 'शेयर बाज़ार में किसी कंपनी का हिस्सा (शेयर) खरीदते हैं, जिसके लिए एक "डीमैट अकाउंट" चाहिए होता है। दो मुख्य तरीके हैं — "long-term investing" यानी सालों तक रखना, जिसमें जोखिम अपेक्षाकृत कम होता है, और "day trading" यानी उसी दिन खरीदना-बेचना, जिसमें जोखिम काफ़ी ज़्यादा होता है। ध्यान रहे, यह सामान्य जानकारी है, किसी शेयर में निवेश की सलाह नहीं — फ़ैसला SEBI-रजिस्टर्ड सलाहकार से सलाह लेकर करें।';
+  } else if(t.includes('आईटीआई') || t.includes('iti') || t.includes('औद्योगिक प्रशिक्षण')){
+    reply = 'ITI यानी Industrial Training Institute, यह सरकारी या प्राइवेट संस्थान होते हैं जो 10वीं या 12वीं के बाद इलेक्ट्रीशियन, फिटर, वेल्डर, मैकेनिक जैसे ट्रेड में एक से दो साल का हुनर-आधारित कोर्स कराते हैं। यह NCVT या SCVT से मान्यता प्राप्त होते हैं, और कोर्स के बाद सरकारी और प्राइवेट दोनों तरह की नौकरियों के लिए अप्रेंटिसशिप और भर्ती के रास्ते खुलते हैं। किस ट्रेड में दिलचस्पी है, बताएं तो और विस्तार से बता सकता हूं।';
+  } else if(t.includes('धन्यवाद') || t.includes('thank')){
+    reply = 'आपका स्वागत है!';
+  } else if(t.includes('बंद करो') || t.includes('बंद कर दो') || t.includes('रुक जाओ') || t.includes('stop')){
+    reply = 'ठीक है, बातचीत बंद कर रहा हूं।';
+    setTimeout(()=>{ if(window.__shekhar) window.__shekhar.stopConversation(); }, 600);
+  } else {
+    statusPill.textContent = 'खोज रहा हूं...';
+    const wikiAnswer = await fetchWikiSummary(text);
+    reply = wikiAnswer
+      ? wikiAnswer
+      : 'माफ़ कीजिए, इसका जवाब मुझे नहीं मिला। आप "हैलो", "क्रिप्टो", "पढ़ाई के टिप्स", "फॉरेक्स", "ट्रेडिंग", "ITI" जैसे विषय आज़मा सकते हैं।';
+  }
+
+  addMessage('assistant', reply);
+  speak(reply);
+}
+
+function handleCommand(text){
+  addMessage('user', text);
+  respondTo(text);
+}
+
+document.querySelectorAll('.chip[data-cmd]').forEach(chip=>{
+  chip.addEventListener('click', ()=> handleCommand(chip.dataset.cmd));
+});
+
+document.getElementById('testVoiceBtn').addEventListener('click', ()=>{
+  speak('नमस्ते, अगर आपको यह आवाज़ सुनाई दे रही है तो सब ठीक काम कर रहा है।');
+});
+
+if(location.protocol === 'file:'){
+  showError('यह पेज सीधे फ़ाइल से खुला है (file://) — कुछ Android फ़ोन पर इससे माइक्रोफ़ोन काम नहीं करता। अगर बटन दबाने पर कुछ न हो, तो नीचे दिए तरीके से इसे ठीक से host करके खोलें।');
+}
+
+const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition || null;
+
+if(!SpeechRecognition){
+  hint.textContent = 'यह ब्राउज़र आवाज़ पहचान समर्थित नहीं करता — नीचे दिए बटन आज़माएं।';
+  orbBtn.style.opacity = '0.5';
+  orbBtn.style.cursor = 'not-allowed';
+} else {
+  const recognition = new SpeechRecognition();
+  recognition.lang = 'hi-IN';
+  recognition.interimResults = true;
+  recognition.maxAlternatives = 1;
+
+  let listening = false;      // mic currently capturing
+  let starting = false;       // start() called, waiting for onstart (prevents double-start race)
+  let conversationOn = false; // user wants ongoing back-and-forth
+  let speaking = false;       // assistant currently talking
+
+  function startListening(){
+    if(listening || speaking || starting) return;
+    starting = true;
+    try{
+      recognition.start();
+    } catch(err){
+      starting = false;
+      if(err.name !== 'InvalidStateError'){
+        showError('माइक शुरू नहीं हो पाया: ' + err.message);
+      }
+    }
+  }
+
+  recognition.onstart = ()=>{
+    listening = true;
+    starting = false;
+    errorBanner.style.display = 'none';
+    orbStage.classList.add('listening');
+    statusPill.textContent = 'सुन रहा हूं...';
+    statusPill.classList.add('live');
+    hint.textContent = 'बोलिए...';
+  };
+
+  recognition.onend = ()=>{
+    listening = false;
+    starting = false;
+    orbStage.classList.remove('listening');
+    if(conversationOn && !speaking){
+      statusPill.textContent = 'सोच रहा हूं...';
+      setTimeout(startListening, 250);
+    } else if(!conversationOn){
+      statusPill.textContent = 'तैयार';
+      statusPill.classList.remove('live');
+      hint.textContent = 'बातचीत शुरू करने के लिए बटन दबाएं';
+    }
+  };
+
+  recognition.onerror = (e)=>{
+    starting = false;
+    if(e.error === 'no-speech' && conversationOn){
+      hint.textContent = 'कुछ सुनाई नहीं दिया, फिर कोशिश कर रहा हूं...';
+      return;
+    }
+    if(e.error === 'not-allowed' || e.error === 'service-not-allowed'){
+      showError('माइक्रोफ़ोन की परमिशन ब्लॉक है। Chrome ⋮ → Site settings → Microphone में जाकर "Allow" करें, फिर पेज रीलोड करें।');
+    } else {
+      showError('आवाज़ पहचानने में त्रुटि: ' + e.error);
+    }
+    hint.textContent = 'बातचीत शुरू करने के लिए बटन दबाएं';
+    conversationOn = false;
+  };
+
+  recognition.onresult = (e)=>{
+    const result = e.results[0];
+    const text = result[0].transcript;
+    if(!result.isFinal){
+      hint.textContent = '"' + text + '"';
+      return;
+    }
+    hint.textContent = 'बोलिए...';
+    handleCommand(text);
+  };
+
+  function stopConversation(){
+    conversationOn = false;
+    if(listening) recognition.stop();
+    orbBtn.classList.remove('active');
+    statusPill.textContent = 'तैयार';
+    statusPill.classList.remove('live');
+    hint.textContent = 'बातचीत शुरू करने के लिए बटन दबाएं';
+  }
+
+  let lastClickAt = 0;
+  orbBtn.addEventListener('click', ()=>{
+    const now = Date.now();
+    if(now - lastClickAt < 600) return;
+    lastClickAt = now;
+    if(conversationOn){
+      stopConversation();
+    } else {
+      conversationOn = true;
+      addMessage('assistant', 'जी बोलिए, मैं सुन रहा हूं।');
+      speak('जी बोलिए, मैं सुन रहा हूं।');
+    }
+  });
+
+  window.__shekhar = {
+    onSpeakStart: ()=>{
+      speaking = true;
+      if(listening) recognition.stop();
+      statusPill.textContent = 'बोल रहा हूं...';
+    },
+    onSpeakEnd: ()=>{
+      speaking = false;
+      if(conversationOn){
+        statusPill.textContent = 'सुन रहा हूं...';
+        setTimeout(startListening, 900);
+      }
+    },
+    stopConversation
+  };
+}
+} // end __shekharBooted guard
+</script>
+</body>
+</html>
